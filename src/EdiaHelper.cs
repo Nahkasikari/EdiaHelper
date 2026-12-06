@@ -29,12 +29,12 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("EdiaHelper")]
 [assembly: System.Reflection.AssemblyProduct("EdiaHelper")]
 [assembly: System.Reflection.AssemblyDescription("Adapter switching, MHD WiFi relay and NCS Expert coding backups for INPA, NCS Expert and ISTA")]
-[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.1.0")]
 
 static class Program
 {
-    public const string Version = "1.1.0";
+    public const string Version = "1.1.1";
     public const string RepoUrl = "https://github.com/Nahkasikari/EdiaHelper";
 
     [STAThread]
@@ -193,6 +193,9 @@ static class Settings
     public static string NcsBackupDir = "";      // empty = TRC_BACKUP next to the WORK folder
     // ENET cable and ICOM are not tested yet: hidden unless ShowUntested=1 is in the settings file
     public static bool ShowUntested = false;
+    // USB serial devices with a chip other than the FT232R that the user confirmed as K+DCAN cables
+    // (FTDI device ids, e.g. "VID_0403+PID_6014+0001A"), comma-separated
+    public static string ConfirmedCables = "";
 
     // The EDIABAS folders the installer set up (from Program Files, administrator-only)
     public static string InstallerEdiabasBin = @"C:\EDIABAS\Bin", InstallerIstaBin = @"C:\EC-APPS\ISTA\Ediabas\BIN";
@@ -234,6 +237,7 @@ static class Settings
             else if (k == "ncswork") NcsWork = v;
             else if (k == "ncsbackupdir") NcsBackupDir = v;
             else if (k == "showuntested") ShowUntested = v == "1";
+            else if (k == "confirmedcables") ConfirmedCables = v;
         }
     }
 
@@ -247,7 +251,7 @@ static class Settings
                 "IcomIp=" + IcomIp, "IcomPort=" + IcomPort, "IcomMethod=" + IcomMethod,
                 "AutoSwitch=" + (AutoSwitch ? "1" : "0"),
                 "NcsBackup=" + (NcsBackup ? "1" : "0"), "NcsWork=" + NcsWork, "NcsBackupDir=" + NcsBackupDir,
-                "ShowUntested=" + (ShowUntested ? "1" : "0") });
+                "ShowUntested=" + (ShowUntested ? "1" : "0"), "ConfirmedCables=" + ConfirmedCables });
         }
         catch { }
     }
@@ -608,13 +612,60 @@ static class Cable
     public class Info
     {
         public string RegPath;   // ...\FTDIBUS\<device>\<instance>\Device Parameters
+        public string Device;    // e.g. VID_0403+PID_6001+A50285BIA (chip id + serial number)
+        public string Chip;      // e.g. FT232R
+        public bool IsCable;     // FT232R, or confirmed by the user
         public string Name;
         public string Port;      // e.g. COM3
         public int Latency;      // ms, -1 = unknown
         public bool Present;     // plugged in now
     }
 
+    // K+DCAN cables use FTDI's FT232R chip (FT232RL / FT232RQ, USB id 0403:6001). Other FTDI chips are
+    // also used in other devices (e.g. a Haltech ECU has an FT232H): they are only treated as a cable
+    // after the user confirms that exact device once.
+    const string CableChip = "PID_6001";
+
+    static string ChipName(string device)
+    {
+        string d = device.ToUpperInvariant();
+        if (d.Contains("PID_6001")) return "FT232R";
+        if (d.Contains("PID_6010")) return "FT2232";
+        if (d.Contains("PID_6011")) return "FT4232";
+        if (d.Contains("PID_6014")) return "FT232H";
+        if (d.Contains("PID_6015")) return "FT-X";
+        return "FTDI";
+    }
+
+    static bool Confirmed(string device)
+    {
+        foreach (string c in Settings.ConfirmedCables.Split(','))
+            if (c.Trim() != "" && string.Equals(c.Trim(), device, StringComparison.OrdinalIgnoreCase)) return true;
+        return false;
+    }
+
+    public static void Confirm(Info i)
+    {
+        if (Confirmed(i.Device)) return;
+        Settings.ConfirmedCables = Settings.ConfirmedCables.Trim(',', ' ') == "" ? i.Device : Settings.ConfirmedCables.Trim(',', ' ') + "," + i.Device;
+        Settings.Save();
+        Log.Write("Confirmed as a K+DCAN cable: " + i.Device + " (" + i.Chip + ", " + i.Port + ")");
+    }
+
+    // K+DCAN cables only: FT232R devices and devices the user confirmed
     public static System.Collections.Generic.List<Info> Find()
+    {
+        return FindAll().FindAll(c => c.IsCable);
+    }
+
+    // Other FTDI USB serial devices that are plugged in now (not used as a cable unless confirmed)
+    public static System.Collections.Generic.List<Info> Others()
+    {
+        return FindAll().FindAll(c => !c.IsCable && c.Present);
+    }
+
+    // Every FTDI USB serial device Windows knows
+    static System.Collections.Generic.List<Info> FindAll()
     {
         var list = new System.Collections.Generic.List<Info>();
         string[] present;
@@ -639,6 +690,9 @@ static class Cable
                                 list.Add(new Info
                                 {
                                     RegPath = FtdiKey + @"\" + dev + @"\" + inst + @"\Device Parameters",
+                                    Device = dev,
+                                    Chip = ChipName(dev),
+                                    IsCable = dev.ToUpperInvariant().Contains(CableChip) || Confirmed(dev),
                                     Name = (k != null ? k.GetValue("FriendlyName") as string : null) ?? "USB Serial Port",
                                     Port = port.ToUpperInvariant(),
                                     Latency = lat is int ? (int)lat : -1,
@@ -771,7 +825,13 @@ static class Cable
     {
         Info c = Current();
         string ini = ObdIniPort();
-        if (c == null) return "Cable: not found (plug it in)" + "     obd.ini: " + (ini == "" ? "no port set" : ini);
+        if (c == null)
+        {
+            string other = "";
+            foreach (Info o in Others()) other += (other == "" ? "" : ", ") + o.Port + " (" + o.Chip + ")";
+            return "Cable: not found (plug it in)" + "     obd.ini: " + (ini == "" ? "no port set" : ini) +
+                   (other != "" ? "\r\nOther USB serial device: " + other + " - not used as a K+DCAN cable" : "");
+        }
         return "Cable: " + c.Port + (c.Present ? "" : " (not plugged in)") + ", latency " + (c.Latency < 0 ? "?" : c.Latency.ToString()) + " ms" +
                "     obd.ini: " + (ini == "" ? "no port set" : ini) + (ini == c.Port ? "  - OK" : "  - does not match");
     }
@@ -1173,7 +1233,9 @@ class MainForm : Form
         cablePanel = new Panel { Location = new Point(12, 174), Size = new Size(506, 112), Visible = false };
         cableInfo = new Label { Location = new Point(2, 4), Size = new Size(500, 40) };
         Button match = new Button { Text = "Match settings to cable", Location = new Point(2, 48), Size = new Size(190, 30) };
-        cablePanel.Controls.AddRange(new Control[] { cableInfo, match,
+        useOther = new Button { Text = "Use another device as the cable...", Location = new Point(200, 48), Size = new Size(230, 30), Visible = false };
+        useOther.Click += (s, e) => UseOtherDevice();
+        cablePanel.Controls.AddRange(new Control[] { cableInfo, match, useOther,
             new Label { Text = "Writes the cable's COM port into obd.ini and sets its latency timer to 1 ms.", Location = new Point(2, 84), AutoSize = true, ForeColor = Color.DimGray } });
         match.Click += (s, e) =>
         {
@@ -1382,8 +1444,31 @@ class MainForm : Form
         ShowTrace();
     }
 
+    Button useOther;
+
+    // An FTDI device with a chip other than the FT232R is only used as the cable after the user says so
+    void UseOtherDevice()
+    {
+        foreach (Cable.Info o in Cable.Others())
+        {
+            if (MessageBox.Show(this, "Use the USB serial device on " + o.Port + " (FTDI " + o.Chip + ") as your K+DCAN cable?\n\n" +
+                    "Most K+DCAN cables have an FT232R chip, which EdiaHelper recognises by itself. Other FTDI chips are also used " +
+                    "in other devices (for example ECU and programming cables), so answer Yes only if this really is your K+DCAN cable.\n\n" +
+                    "EdiaHelper then remembers this device and treats it as a cable from now on.",
+                    "EdiaHelper", MessageBoxButtons.YesNo, MessageBoxIcon.Question, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
+            {
+                Cable.Confirm(o);
+                MessageBox.Show(this, Cable.Match(this), "EdiaHelper", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                break;
+            }
+        }
+        UpdateCableInfo();
+        app.Refresh();
+    }
+
     void UpdateCableInfo()
     {
+        if (useOther != null) useOther.Visible = Cable.Current() == null && Cable.Others().Count > 0;
         if (cablePanel.Visible) cableInfo.Text = Cable.Describe();
     }
 

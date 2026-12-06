@@ -185,10 +185,16 @@ static class Trace
         return list;
     }
 
+    // The real size: a file another program still has open (ISTA during a session) is listed by Windows
+    // with the size it had when it was opened, often 0, so its length is read from the file itself
     public static long Size(string folder)
     {
         long n = 0;
-        foreach (FileInfo f in TraceFiles(folder)) n += f.Length;
+        foreach (FileInfo f in TraceFiles(folder))
+        {
+            try { using (FileStream s = new FileStream(f.FullName, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete)) n += s.Length; }
+            catch { n += f.Length; }
+        }
         return n;
     }
 

@@ -8,7 +8,7 @@ Optional: **NCS Expert coding backups** - every module NCS Expert reads is saved
 
 ## Download
 
-**[Download EdiaHelper-1.1.0.zip](https://github.com/Nahkasikari/EdiaHelper/releases/download/v1.1.0/EdiaHelper-1.1.0.zip)** (from the [Releases page](https://github.com/Nahkasikari/EdiaHelper/releases/latest), under *Assets*). Unzip it, close INPA / NCS Expert / ISTA and run `Install.cmd`.
+**[Download EdiaHelper-1.1.1.zip](https://github.com/Nahkasikari/EdiaHelper/releases/download/v1.1.1/EdiaHelper-1.1.1.zip)** (from the [Releases page](https://github.com/Nahkasikari/EdiaHelper/releases/latest), under *Assets*). Unzip it, close INPA / NCS Expert / ISTA and run `Install.cmd`.
 
 > **Do not use the green "Code → Download ZIP" button or "Source code (zip)".** They contain only the source code, not the ready-to-install program.
 
@@ -58,6 +58,7 @@ Two different MHD adapters. Windows 10 (x64), EDIABAS 7.3 (BMW Standard Tools 2.
 - **sets the trace level** (EDIABAS folders tab) for troubleshooting: `IfhTrace` 0-3 in INPA's and ISTA's EDIABAS.INI at once, for the cable (BMW's EDIABAS) and the MHD (EdiabasLib) alike. 1 = messages to and from the car, 2 = + error details, 3 = + every script step (gigabytes; only for a few seconds). "Open trace folders" shows where the files are. The level is set back to 0 whenever EdiaHelper starts, so a forgotten trace cannot fill the disk. `EdiaHelper.exe /trace:<0-3>` does the same from the command line.
 - **remembers where the adapter was last seen** ("Last seen" button): when each MHD adapter / the cable was last connected, and which car was read then (from ISTA's session logs and the NCS Expert backups).
 - **switches automatically** (optional, on by default) when the WiFi connects to an MHD network or the K+DCAN cable is plugged in. It reacts to changes only, waits while INPA / NCS Expert / ISTA are open, and never shows an administrator prompt by itself.
+- **recognises the K+DCAN cable by its chip:** K+DCAN cables use FTDI's FT232R (FT232RL / FT232RQ). Other FTDI USB devices (for example an ECU or programming cable with an FT232H) are not used as a cable and not changed. If your cable has another chip, choose "K+DCAN cable" and press "Use another device as the cable..." once; EdiaHelper then remembers that device.
 - **backs up NCS Expert coding** (optional, on by default): NCS Expert overwrites `WORK\FSW_PSW.TRC` with every module it reads. EdiaHelper is told by Windows when the file changes and keeps a copy of every write in `TRC_BACKUP\<date> <VIN or chassis>\<module> <time>.TRC`, plus `<module> NETTODAT <time>.TRC` (raw coding bytes) and `FA <time>.TRC`. Nothing is overwritten or deleted; nothing happens if NCS Expert is not installed. No load while nothing changes.
 
 ## Included and not included

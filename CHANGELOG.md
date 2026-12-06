@@ -2,6 +2,11 @@
 
 Version numbers: last number = fixes, middle = new features, first = big changes.
 
+## 1.1.1 - 2026-12-06
+
+- **Only the K+DCAN cable is treated as the cable.** Until now every FTDI USB device counted as a K+DCAN cable: plugging in a Haltech ECU (FTDI FT232H) switched EdiaHelper to "K+DCAN cable" and wrote the ECU's COM port into obd.ini. Now only FTDI's FT232R (FT232RL / FT232RQ, the chip of K+DCAN cables) is recognised automatically. Other FTDI devices are not switched to and not changed; the cable area shows them as "Other USB serial device ... not used". A cable with another chip can be confirmed once with "Use another device as the cable...", and is then remembered.
+- The trace size counts the real size of trace files that ISTA still has open (Windows listed them as 0 KB during an ISTA session).
+
 ## 1.1.0 - 2026-11-25
 
 - **Trace level** on the EDIABAS folders tab: a dropdown for `IfhTrace` 0-3 with a short description of each level. It sets INPA's and ISTA's EDIABAS.INI at once and applies to both the K+DCAN cable (BMW's EDIABAS) and the MHD (EdiabasLib). Level 3 asks for confirmation. "Open trace folders" opens the trace folders and shows their size. A level left on is set back to 0 whenever EdiaHelper starts. Check connection warns while a trace level is on.
