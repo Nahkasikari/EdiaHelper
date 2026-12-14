@@ -40,7 +40,10 @@ try {
 
 Copy-Item 'third-party\EdiabasLib\license.md' "$pkg\EdiabasLib\LICENSE (EdiabasLib).txt"
 Copy-Item 'build\EdiaHelper.exe', 'config\EdiabasLib-INPA.config', 'config\EdiabasLib-ISTA.config',
-          'install\Install.cmd', 'install\Install.ps1', 'install\Uninstall.cmd', 'install\Uninstall.ps1', 'install\Elevate.ps1', 'install\README.txt' $pkg
+          'install\Install.cmd', 'install\Uninstall.cmd', 'install\README.txt' $pkg
+# the scripts behind Install.cmd / Uninstall.cmd go to a subfolder, so only one "Install" and one "Uninstall" show
+New-Item -ItemType Directory "$pkg\scripts" | Out-Null
+Copy-Item 'install\scripts\Install.ps1', 'install\scripts\Uninstall.ps1', 'install\scripts\Elevate.ps1' "$pkg\scripts"
 Copy-Item 'LICENSE' "$pkg\LICENSE.txt"
 Copy-Item 'THIRD-PARTY-NOTICES.txt' $pkg
 Write-Host "Package ready: $pkg"

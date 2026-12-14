@@ -112,6 +112,6 @@ Copyright (C) 2026 Nahkasikari. Free software under the GNU General Public Licen
 | `src\LastSeen.cs` | "Last seen": adapter sightings and the car read at that time |
 | `src\IconArt.cs`, `src\MakeIcon.cs` | program and tray icons |
 | `config\EdiabasLib-*.config` | EdiabasLib settings for INPA and ISTA |
-| `install\` | installer, uninstaller, user instructions |
+| `install\` | `Install.cmd` / `Uninstall.cmd`, their PowerShell scripts in `install\scripts\`, user instructions |
 | `third-party\EdiabasLib\` | EdiabasLib license |
 | `LICENSE`, `THIRD-PARTY-NOTICES.txt` | licenses |

@@ -17,7 +17,8 @@
 param([string]$UserProfile = $env:USERPROFILE, [string]$UserName = "$env:USERDOMAIN\$env:USERNAME")
 
 $ErrorActionPreference = 'Stop'
-$pkg = Split-Path -Parent $MyInvocation.MyCommand.Path
+# this script is in the package's "scripts" folder; the package itself is one folder up
+$pkg = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $programFiles = $env:ProgramW6432; if (-not $programFiles) { $programFiles = $env:ProgramFiles }
 $target = Join-Path $programFiles 'EdiaHelper'
 # Earlier versions were called "Adapter Switch"
@@ -181,7 +182,13 @@ foreach ($fo in $folders) {
     }
 }
 Copy-Item (Join-Path $libDir 'LICENSE (EdiabasLib).txt') "$target\profiles\EdiabasLib8" -Force -ErrorAction SilentlyContinue
-foreach ($f in 'Uninstall.cmd','Uninstall.ps1','Elevate.ps1','README.txt','LICENSE.txt','THIRD-PARTY-NOTICES.txt') { if (Test-Path (Join-Path $pkg $f)) { Copy-Item (Join-Path $pkg $f) $target -Force } }
+foreach ($f in 'Uninstall.cmd','README.txt','LICENSE.txt','THIRD-PARTY-NOTICES.txt') { if (Test-Path (Join-Path $pkg $f)) { Copy-Item (Join-Path $pkg $f) $target -Force } }
+# the scripts Uninstall.cmd starts are in a "scripts" folder (1.1.1 and earlier had them next to it)
+New-Item -ItemType Directory -Force "$target\scripts" | Out-Null
+foreach ($f in 'Uninstall.ps1','Elevate.ps1') {
+    Copy-Item (Join-Path $pkg "scripts\$f") "$target\scripts" -Force
+    Remove-Item (Join-Path $target $f) -Force -ErrorAction SilentlyContinue
+}
 $iniLines = @("EdiabasBin=$inpa")
 if ($ista) { $iniLines += "IstaBin=$ista" } else { $iniLines += "IstaBin=" }
 Set-Content -Path "$target\EdiaHelper.ini" -Value $iniLines -Encoding UTF8
