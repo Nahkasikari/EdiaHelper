@@ -2,6 +2,10 @@
 
 Version numbers: last number = fixes, middle = new features, first = big changes.
 
+## 1.1.2 - (not released yet)
+
+- The EdiaHelper window follows the adapter choice while it is open: after an automatic switch (or a switch from the tray menu) the choice box showed the old adapter until the window was closed and opened again. The tray icon and the "Current setting" line were already right. Found on a laptop: plugged-in ENET cable chosen, then connected to the MHD K-line WiFi.
+
 ## 1.1.1 - 2026-12-06
 
 - **Only the K+DCAN cable is treated as the cable.** Until now every FTDI USB device counted as a K+DCAN cable: plugging in a Haltech ECU (FTDI FT232H) switched EdiaHelper to "K+DCAN cable" and wrote the ECU's COM port into obd.ini. Now only FTDI's FT232R (FT232RL / FT232RQ, the chip of K+DCAN cables) is recognised automatically. Other FTDI devices are not switched to and not changed; the cable area shows them as "Other USB serial device ... not used". A cable with another chip can be confirmed once with "Use another device as the cable...", and is then remembered.

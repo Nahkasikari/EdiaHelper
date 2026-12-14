@@ -29,12 +29,12 @@ using System.Windows.Forms;
 [assembly: System.Reflection.AssemblyTitle("EdiaHelper")]
 [assembly: System.Reflection.AssemblyProduct("EdiaHelper")]
 [assembly: System.Reflection.AssemblyDescription("Adapter switching, MHD WiFi relay and NCS Expert coding backups for INPA, NCS Expert and ISTA")]
-[assembly: System.Reflection.AssemblyVersion("1.1.1.0")]
-[assembly: System.Reflection.AssemblyFileVersion("1.1.1.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.2.0")]
+[assembly: System.Reflection.AssemblyFileVersion("1.1.2.0")]
 
 static class Program
 {
-    public const string Version = "1.1.1";
+    public const string Version = "1.1.2";
     public const string RepoUrl = "https://github.com/Nahkasikari/EdiaHelper";
 
     [STAThread]
@@ -1048,10 +1048,17 @@ class TrayApp : ApplicationContext
             }
             ui.Post(__ =>
             {
+                bool changed = c != choice;
                 choice = c;
                 string name = c >= 0 ? Switcher.Names[c] : "Unknown setting";
                 SetIcon(letter != null, letter, name + " - " + text);
-                if (form != null && form.Visible) form.ShowStatus(c, text);
+                if (form != null && form.Visible)
+                {
+                    form.ShowStatus(c, text);
+                    // the setting changed outside the window (automatic switch, tray menu): show it in the choice box too.
+                    // Only on a change, so a choice picked in the window but not yet applied is left alone.
+                    if (changed) form.ShowChoice(c);
+                }
                 refreshing = false;
                 if (CheckAuto(c, ssid, cable, cablePort)) Refresh();
             }, null);
@@ -1480,8 +1487,7 @@ class MainForm : Form
         SetState(istaState, Settings.IstaBin);
         if (Settings.IcomMethod == "REMOTE") remote.Checked = true; else rplus.Checked = true;
         LoadIcom();
-        int c = Switcher.Current();
-        combo.SelectedIndex = c >= 0 && c < combo.Items.Count ? c : -1;
+        ShowChoice(Switcher.Current());
         ShowAuto();
         ShowTrace();
         ncsBox.Checked = Settings.NcsBackup;
@@ -1542,6 +1548,9 @@ class MainForm : Form
     }
 
     public void SelectChoice(int i) { if (i < combo.Items.Count) combo.SelectedIndex = i; }
+
+    // Shows the active setting in the choice box (empty when it is unknown or hidden)
+    public void ShowChoice(int c) { combo.SelectedIndex = c >= 0 && c < combo.Items.Count ? c : -1; }
 
     public void ShowAuto() { autoBox.Checked = Settings.AutoSwitch; }
 
