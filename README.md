@@ -35,6 +35,7 @@ Result: K-line, D-CAN and ENET cars all work wirelessly through the MHD in INPA 
 | F11 | ENET | MHD WiFi | | yes |
 | F15 | ENET | MHD WiFi | yes | yes |
 | E61 | K-line | K+DCAN cable | yes | yes |
+| F11 | ENET | ENET cable | | yes |
 
 Two different MHD adapters. Windows 10 (x64), EDIABAS 7.3 (BMW Standard Tools 2.12), EdiabasLib 8.0.0.407. NCS Expert: E61 with the K+DCAN cable; coding backups: CIC (E60/E61 data).
 
@@ -51,13 +52,14 @@ Two different MHD adapters. Windows 10 (x64), EDIABAS 7.3 (BMW Standard Tools 2.
   | MHD WiFi - K-line / D-CAN | EdiabasLib 8.0 | `STD:OBD` |
   | MHD WiFi - ENET | EdiabasLib 8.0 | `ENET` |
   | K+DCAN cable | BMW original | `STD:OBD` (`obd.ini`) |
+  | ENET cable | BMW original | `ENET` |
 
 - **runs the MHD relay** on `127.0.0.1:2323` (EdiabasLib: `ObdComPort = DEEPOBDWIFI:127.0.0.1:2323:RAW`). The adapter is the WiFi gateway (normally `192.168.4.1`), port 23. The filter is only active on `MHD CAN` / `MHD DCAN` networks; the unit ID at the end of the network name does not matter.
-- **shows the state** in the tray: grey = nothing connected, red with K / D / E / C = connected.
+- **shows the state** in the tray: grey = nothing connected, red with K / D / E / C = connected (E = ENET, through the MHD or an ENET cable).
 - **checks the connection** ("Check connection" button or tray menu): goes through folders, DLLs, settings, WiFi, adapter / cable and says what is wrong in plain words. `EdiaHelper.exe /check <file>` writes the same report to a file.
 - **sets the trace level** (EDIABAS folders tab) for troubleshooting: `IfhTrace` 0-3 in INPA's and ISTA's EDIABAS.INI at once, for the cable (BMW's EDIABAS) and the MHD (EdiabasLib) alike. 1 = messages to and from the car, 2 = + error details, 3 = + every script step (gigabytes; only for a few seconds). "Open trace folders" shows where the files are. The level is set back to 0 whenever EdiaHelper starts, so a forgotten trace cannot fill the disk. `EdiaHelper.exe /trace:<0-3>` does the same from the command line.
 - **remembers where the adapter was last seen** ("Last seen" button): when each MHD adapter / the cable was last connected, and which car was read then (from ISTA's session logs and the NCS Expert backups).
-- **switches automatically** (optional, on by default) when the WiFi connects to an MHD network or the K+DCAN cable is plugged in. It reacts to changes only, waits while INPA / NCS Expert / ISTA are open, and never shows an administrator prompt by itself.
+- **switches automatically** (optional, on by default) when the WiFi connects to an MHD network or the K+DCAN cable is plugged in (an ENET cable is chosen by hand: to Windows it is just a network cable). It reacts to changes only, waits while INPA / NCS Expert / ISTA are open, and never shows an administrator prompt by itself.
 - **recognises the K+DCAN cable by its chip:** K+DCAN cables use FTDI's FT232R (FT232RL / FT232RQ). Other FTDI USB devices (for example an ECU or programming cable with an FT232H) are not used as a cable and not changed. If your cable has another chip, choose "K+DCAN cable" and press "Use another device as the cable..." once; EdiaHelper then remembers that device.
 - **backs up NCS Expert coding** (optional, on by default): NCS Expert overwrites `WORK\FSW_PSW.TRC` with every module it reads. EdiaHelper is told by Windows when the file changes and keeps a copy of every write in `TRC_BACKUP\<date> <VIN or chassis>\<module> <time>.TRC`, plus `<module> NETTODAT <time>.TRC` (raw coding bytes) and `FA <time>.TRC`. Nothing is overwritten or deleted; nothing happens if NCS Expert is not installed. No load while nothing changes.
 

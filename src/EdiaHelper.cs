@@ -191,7 +191,7 @@ static class Settings
     public static bool NcsBackup = true;         // keep copies of NCS Expert's coding traces
     public static string NcsWork = @"C:\NCSEXPER\WORK";
     public static string NcsBackupDir = "";      // empty = TRC_BACKUP next to the WORK folder
-    // ENET cable and ICOM are not tested yet: hidden unless ShowUntested=1 is in the settings file
+    // ICOM is not tested yet: hidden unless ShowUntested=1 is in the settings file
     public static bool ShowUntested = false;
     // USB serial devices with a chip other than the FT232R that the user confirmed as K+DCAN cables
     // (FTDI device ids, e.g. "VID_0403+PID_6014+0001A"), comma-separated
@@ -262,9 +262,9 @@ static class Switcher
     public const int MhdKD = 0, MhdEnet = 1, Cable = 2, EnetCable = 3, Icom = 4;
     public static readonly string[] Names = { "MHD WiFi - K-line / D-CAN", "MHD WiFi - ENET", "K+DCAN cable", "ENET cable", "ICOM" };
 
-    // Choices shown in the window and the tray. ENET cable and ICOM (the last two) stay in the code
-    // but are only shown with ShowUntested=1 until they have been tested.
-    public static int Visible { get { return Settings.ShowUntested ? Names.Length : EnetCable; } }
+    // Choices shown in the window and the tray. ICOM (the last one) stays in the code
+    // but is only shown with ShowUntested=1 until it has been tested (the ENET cable was tested in 1.1.2).
+    public static int Visible { get { return Settings.ShowUntested ? Names.Length : Icom; } }
     static readonly string[] DllSet = { "EdiabasLib8", "EdiabasLib8", "BmwOriginal", "BmwOriginal", "BmwOriginal" };
 
     public static string Iface(int i)
@@ -1277,7 +1277,7 @@ class MainForm : Form
             Text = Settings.ShowUntested
                  ? "Tray icon:  K = MHD K-line    D = MHD D-CAN    E = ENET (MHD or cable)\r\n" +
                    "                 C = K+DCAN cable    I = ICOM    grey = not connected"
-                 : "Tray icon:  K = MHD K-line    D = MHD D-CAN    E = MHD ENET\r\n" +
+                 : "Tray icon:  K = MHD K-line    D = MHD D-CAN    E = ENET (MHD or cable)\r\n" +
                    "                 C = K+DCAN cable    grey = not connected"
         };
         GroupBox ncs = new GroupBox { Text = "NCS Expert coding backups", Location = new Point(12, 420), Size = new Size(498, 146) };

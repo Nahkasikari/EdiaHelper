@@ -4,10 +4,10 @@ EDIAHELPER - MHD WiFi adapter for INPA, NCS Expert and ISTA
 What it does
 ------------
 - Lets INPA, NCS Expert and ISTA use the MHD universal WiFi adapter on K-line, D-CAN and ENET cars.
-- Lets you switch between the MHD adapter and a K+DCAN cable with one dropdown.
+- Lets you switch between the MHD adapter, a K+DCAN cable and an ENET cable with one dropdown.
 - Shows a small tray icon (bottom right of the screen):
     grey dongle        = no adapter connected
-    red with K / D / E = MHD connected (K-line / D-CAN / ENET)
+    red with K / D / E = MHD connected (K-line / D-CAN / ENET); E also = ENET cable connected
     red with C         = K+DCAN cable found
 
 Before installing
@@ -34,6 +34,8 @@ Using it
     MHD on a K-line or D-CAN car  -> "MHD WiFi - K-line / D-CAN"
     MHD on an ENET car            -> "MHD WiFi - ENET"
     K+DCAN cable                  -> "K+DCAN cable"
+    ENET cable on an ENET car     -> "ENET cable" (choose it by hand: it is not switched to
+                                     automatically, to Windows it is just a network cable)
 - Automatic switching (on by default, checkbox in the window or "Switch automatically" in the
   tray menu): when the WiFi connects to an MHD adapter, or the K+DCAN cable is plugged in,
   EdiaHelper switches by itself and shows a short notice. It only switches when exactly one
