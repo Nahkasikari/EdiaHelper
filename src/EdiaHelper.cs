@@ -1104,7 +1104,13 @@ class TrayApp : ApplicationContext
 
         if (!Settings.AutoSwitch || pendingAuto < 0) { pendingAuto = -1; return false; }
         int target = pendingAuto;
-        if (target == current) { pendingAuto = -1; return false; }
+        if (target == current)
+        {
+            // already on the cable (the installer's default): still match obd.ini to the port it was plugged into
+            if (target == Switcher.Cable && cable) Cable.Match(null, false);
+            pendingAuto = -1;
+            return false;
+        }
 
         string running = Switcher.DiagRunning();
         if (running != null)

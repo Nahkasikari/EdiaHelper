@@ -10,7 +10,8 @@
 #   "Adapter Switch" (C:\Program Files\Adapter Switch or C:\EDIABAS\AdapterSwitch)
 # - gives your user account the right to change only the EDIABAS files EdiaHelper switches
 #   (listed in grants.txt; Uninstall takes them back)
-# - switches to "MHD WiFi - K-line / D-CAN"
+# - starts with "K+DCAN cable" (BMW's own DLLs, as before the installation); automatic switching moves
+#   to the MHD when its WiFi is connected
 #
 # Run Install.cmd (it asks for administrator rights), not this file directly.
 
@@ -245,8 +246,9 @@ Say "Autostart: $startup\EdiaHelper.lnk"
 Say "Desktop:   $desktop\EdiaHelper.lnk"
 
 # ---------------------------------------------------------------- first switch and start
-Step 'Switching to "MHD WiFi - K-line / D-CAN"'
-$p = Start-Process "$target\EdiaHelper.exe" -ArgumentList '/apply:0' -Wait -PassThru
+# The cable is the safe start: INPA / ISTA keep BMW's own DLLs, as before the installation
+Step 'Switching to "K+DCAN cable"'
+$p = Start-Process "$target\EdiaHelper.exe" -ArgumentList '/apply:2' -Wait -PassThru
 if ($p.ExitCode -ne 0) { Fail 'Switching failed. Open EdiaHelper and check the folders.' }
 Say 'OK'
 

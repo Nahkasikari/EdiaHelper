@@ -21,7 +21,8 @@ Installing
 1. Double-click Install.cmd and allow the administrator prompt.
 2. The installer finds the EDIABAS and ISTA folders, backs up the files it changes, installs
    EdiaHelper to C:\Program Files\EdiaHelper and starts it. Read what it prints, then
-   press Enter.
+   press Enter. EdiaHelper starts with "K+DCAN cable" chosen (INPA and ISTA work as before);
+   it switches to the MHD by itself when the laptop connects to the MHD's WiFi.
 3. If Windows shows "Windows protected your PC" when EdiaHelper starts the first time,
    click "More info" -> "Run anyway". It is a self-made program without a publisher signature.
 

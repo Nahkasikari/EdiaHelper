@@ -7,6 +7,7 @@ Version numbers: last number = fixes, middle = new features, first = big changes
 - The EdiaHelper window follows the adapter choice while it is open: after an automatic switch (or a switch from the tray menu) the choice box showed the old adapter until the window was closed and opened again. The tray icon and the "Current setting" line were already right. Found on a laptop: plugged-in ENET cable chosen, then connected to the MHD K-line WiFi.
 - The package shows only one **Install** and one **Uninstall**: the PowerShell scripts behind `Install.cmd` / `Uninstall.cmd` moved into a `scripts` subfolder (Windows hides file extensions, so `Install.cmd` and `Install.ps1` both looked like "Install", and only one of them installs). The same in `C:\Program Files\EdiaHelper`; the loose copies of earlier versions are removed when updating.
 - **"ENET cable" is a normal choice now** (it was hidden until tested): tested on an F11 with ISTA 4.39, which found the car right away. It is chosen by hand; automatic switching still reacts only to the MHD WiFi and the K+DCAN cable. ICOM stays hidden (developer mode) until it has been tested.
+- **The installer starts with "K+DCAN cable"** instead of "MHD WiFi - K-line / D-CAN": INPA and ISTA keep BMW's own DLLs as before the installation, and automatic switching moves to the MHD when its WiFi is connected. Plugging in the cable while "K+DCAN cable" is already chosen now also matches obd.ini to its COM port (before, that only happened when switching to the cable).
 
 ## 1.1.1 - 2026-12-06
 
