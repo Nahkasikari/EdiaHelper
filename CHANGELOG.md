@@ -2,7 +2,7 @@
 
 Version numbers: last number = fixes, middle = new features, first = big changes.
 
-## 1.1.2 - (not released yet)
+## 1.1.2 - 2026-12-15
 
 - The EdiaHelper window follows the adapter choice while it is open: after an automatic switch (or a switch from the tray menu) the choice box showed the old adapter until the window was closed and opened again. The tray icon and the "Current setting" line were already right. Found on a laptop: plugged-in ENET cable chosen, then connected to the MHD K-line WiFi.
 - The package shows only one **Install** and one **Uninstall**: the PowerShell scripts behind `Install.cmd` / `Uninstall.cmd` moved into a `scripts` subfolder (Windows hides file extensions, so `Install.cmd` and `Install.ps1` both looked like "Install", and only one of them installs). The same in `C:\Program Files\EdiaHelper`; the loose copies of earlier versions are removed when updating.
